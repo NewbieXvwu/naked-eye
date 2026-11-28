@@ -325,6 +325,19 @@ public final class Api {
                         Controller.start(mc, new Controller.PlaceAny(spots, item));
                     }
                 }
+                case "bridge" -> {   // a 1-wide road of blocks from under my feet, flat or climbing (Bridge.java)
+                    String d = a.has("dir") ? a.get("dir").getAsString() : "ahead";
+                    net.minecraft.core.Direction dir = d.equals("ahead") ? pl.getDirection() : net.minecraft.core.Direction.byName(d);
+                    if (dir == null || dir.getAxis() == net.minecraft.core.Direction.Axis.Y) return "dir: north, south, east, west or ahead";
+                    java.util.List<String> bl = new java.util.ArrayList<>();
+                    for (JsonElement e : a.getAsJsonArray("blocks")) bl.add(e.getAsString().replace("minecraft:", ""));
+                    if (bl.isEmpty()) return "which block? (blocks: [primary, fallback…])";
+                    String mode = a.has("mode") ? a.get("mode").getAsString() : Cheat.ON ? "fast" : "walk";
+                    if (!java.util.Set.of("fast", "walk", "safe").contains(mode)) return "mode: fast, walk or safe";
+                    Bridge br = new Bridge(dir, a.has("n") ? a.get("n").getAsInt() : 16, bl, a.has("run") ? a.get("run").getAsInt() : 0, mode);
+                    br.debug = a.has("debug") && a.get("debug").getAsBoolean();
+                    Controller.start(mc, br);
+                }
                 case "scoop" -> Controller.start(mc, new Controller.Scoop(bpos(a)));
                 case "interact" -> Controller.start(mc, new Controller.Interact(bpos(a)));
                 case "use_at" -> Controller.start(mc, new Controller.UseAt(vec(a)));

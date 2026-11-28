@@ -24,7 +24,8 @@ Needs Python 3.8+, ~4 GB RAM and ~3 GB of disk. The game window is for humans wa
 - Everything goes through `tools/hc` (or HTTP on `127.0.0.1:7070`: `GET /observe`, `POST /act`). Read
   `tools/hc help` first. The useful ones: `obs`, `look`, `turn`, `go X Y Z` (pathfinding only through
   places you have seen), `walk`, `dig`, `tunnel`/`stairs`/`upstairs`, `place`, `fight ID`, `eat`, `craft`, `open`/`close`,
-  `hold KEYS TICKS`, `wait TICKS`.
+  `hold KEYS TICKS`, `wait TICKS`, `bridge DIR N BLOCK[,FALLBACK] [up|upK] [walk|safe]` (a 1-wide road of blocks from
+  under your feet, flat or climbing; normal mode bridges like a ninja-bridging player, ~2.5 m/s).
 - **The world is frozen while you think.** It runs only while one of your actions is in flight, and freezes
   again a moment after the action is done. Take your time.
 - Some things happen on their own, fast, like reflexes: swimming up when out of air, digging out when
@@ -64,6 +65,10 @@ own (`⏱ IGT` in `obs`), so thinking is still free.
 - Acting: `hc b CMD` runs a Baritone command until it's done (`mine 3 diamond_ore`, `goto X Y Z`, `goto
   crafting_table`, `follow entity cow`, `explore`, `thisway 300`, `surface`, `farm`); `hc make ITEM [n]` crafts
   (placing a table if needed), `hc smelt ITEM [fuel]` smelts a whole stack with just enough fuel.
+- Bridging: `hc bridge east 60 cobblestone,dirt` sprint-jumps and turns round in the air to put each block down (~7 m/s,
+  the fastest a vanilla server allows: one block per tick, and you can't move faster than a sprint-jump anyway);
+  `walk` ~4 m/s, `safe` (sneaking) ~1.3 m/s; `up` climbs 45° (2 blocks a step), `up2` 1 in 2. It takes the second block
+  when the first runs out, and shortens the road to what you carry rather than walking off its end.
 - `obs` is compact in this mode: status, inventory, threats, the speedrun clock and only the sounds that mean danger.
 
 ## Sharing a world with other agents
