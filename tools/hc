@@ -18,6 +18,11 @@
   hc scoop X Y Z              fill an empty bucket from that water/lava source (finds a clear line to it)
   hc open X Y Z               right-click a block (table, furnace, chest…) — makes sure the crosshair is on it
   hc place X Y Z [item]      put a block (from the hotbar) into that empty cell
+  hc bridge DIR N BLOCK[,FALLBACK] [up|upK] [fast|walk|safe]
+                              lay a 1-wide road of N blocks from under my feet toward DIR (north/east/…/ahead); FALLBACK
+                              is used once BLOCK runs out. up = climb 45° (2 blocks a step), upK = 1 up every K blocks.
+                              walk = backwards, clicking at each edge (~4 m/s); safe = sneaking (~1.3 m/s);
+                              fast (cheat mode, the default there) = sprint-jump, turning round in the air (~7 m/s)
   hc stairs DIR N [a,b]       dig a staircase down N steps toward DIR; stops on liquid/drop/damage/seeing a or b
   hc spiral DIR N [a,b] [grab] spiral staircase straight down (turns right every 2 steps, stays within 3x3)
   hc tunnel DIR N [a,b]       same, flat 1x2 tunnel (branch mining)
@@ -505,6 +510,13 @@ def main(a):
         want = x[0].split(",")
         slots = [i["slot"] for i in inv if i["item"] in want or str(i["slot"]) in want]
         act({"type": "drop", "slots": slots}, 4 + 6 * len(slots))   # (a few ticks per stack: the world must run for it)
+    elif c == "bridge":   # hc bridge DIR N BLOCK[,FALLBACK] [up|upK] [fast|walk|safe]
+        o = {"type": "bridge", "dir": x[0], "n": int(x[1]), "blocks": x[2].split(",")}
+        for opt in x[3:]:
+            if opt.startswith("up"): o["run"] = int(opt[2:] or 1)
+            elif opt in ("fast", "walk", "safe"): o["mode"] = opt
+            else: print(f"? {opt} (up, upK, fast, walk, safe)"); return
+        act(o, 3600)
     elif c == "scoop": act({"type": "scoop", "x": n(0), "y": n(1), "z": n(2)}, 200)
     elif c == "pour": act({"type": "use_at", "x": n(0), "y": n(1), "z": n(2)}, 20)
     elif c == "open": act({"type": "interact", "x": n(0), "y": n(1), "z": n(2)}, 200)

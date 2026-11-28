@@ -106,6 +106,7 @@ description: "Use when playing or developing Naked Eye (眼见为实), the naked
 - **往任何方向挖之前，先对一遍 `hc ents` 里怪的精确坐标**（第六命：骷髅就贴在我躲的坑西边 1 格，我往西挖“工作间”，给它开了射击孔）。作弊模式的信息只有在每一步都用上才有意义。
 - **开荒不要在出生点**：出生点脚下是大洞穴，Baritone 挖矿会钻进去，夜里怪从那里涌出。先去东北 (150, -110) 的森林。
 - **下雨/雷暴时白天的亡灵也不会着火**。
+- **搭路用 `hc bridge 方向 N 主方块,备用方块`**：默认 `fast`，稳态 6.8 m/s，过虚空、岩浆海、下界的大峡谷都比 Baritone 自己铺路快得多。斜着往上用 `up`（45°，每级 2 块），也可以用 `up2`（每 2 格升 1 格，省方块）。注意 `fast` 要头顶有 3 格空间；头顶不够的那一段会自动改成倒着走。路线会在出发前按方块数截短，最后停在路的尽头。
 - **烈焰人只打落单的**（第七命）：刷怪笼周围常有 4~5 只同时在，盾只挡一个方向。12 m 内 ≥3 只就撤；血量 <12 先躲到墙后回血再说。最稳的是先酿抗火药水（酿造台 1 棒 + 烈焰粉 + 地狱疣 + 岩浆膏 + 水瓶）。
 - **吃东西会被警报打断而没吃进去**：吃完看一眼食物数量有没有变。
 - **背包满了会让合成产物、掉落物掉地上**：长途前先 `hc trash` 清杂物。快捷栏在背包界面的编号是 36~44（`hc wear` 已处理）。
@@ -147,6 +148,10 @@ description: "Use when playing or developing Naked Eye (眼见为实), the naked
 
 - **背包里有方块 ≠ 手里有方块**：`place` 是用「手上拿的东西」右键，不是从背包里取。第九命之后的第二段：连着五次封顶都回 `couldn't place (tried 3 faces, 5 spots each; last: clicked 3x, nothing appeared)`，其实土在背包第 8 格、手里空着。放任何方块之前先 `hc tohotbar <背包格> <快捷栏0-8>` 再 `hc slot N`，然后看 obs 的 `holding [N] …` 确认；脚本里要封装成 `hold_item()`（shelter.py 现在有，42 个测试）。
 - `hc dig`/`craft`/`walk` 之后手上拿的东西可能变掉，放方块前的第一件事永远是重新确认 `holding`。
+- **放方块的物理上限**（`Bridge.java` 实测）：服务端只校验距离和点击点是否落在方块上，不限速率、不看朝向；客户端每 tick 只算一次准星（`Minecraft.tick` → `pick(1.0F)` → `handleKeybinds`），所以每 tick 最多放 1 块。时序：END tick 设好的视角和按键，会在下一 tick 先用于拾取准星、处理点击，然后才移动。所以想知道点下去会落在哪里，就用 `pl.raycastHitResult(1f, pl)` 在当前位置算一遍，结果和下一 tick 完全一样。
+- 斜对角的两块只共享一条棱，不能直接贴着放，所以每一级台阶都要先垫一块。方块不能放进自己的碰撞箱，所以台阶要等脚高过它才放得下：跳起来，在空中放。
+- 疾跑必须按住 W（有向前的输入）；按 S 会立刻断掉疾跑，但按住疾跑键在空中也能重新开始疾跑。起跳加速度（+0.2）沿着**起跳那一 tick 的 yaw**，所以那一 tick 不能回头放方块。
+- `hc bridge` 的测试：`python3 tools/bridge_test.py`（实验者用 RCON 在 (2000, 180, 2000) 的天上搭石台；作弊模式 19 项，普通模式 14 项）。调试时加 `"debug": true`，客户端日志里会逐 tick 记录 `[bridge]` 状态。
 
 - **`hc tunnel` 的第三个参数是 `until`，不是「顺便挖」**：`hc tunnel north 16 iron_ore,coal_ore` 一看到矿就停（常常是 `saw coal_ore at … after 0 steps`，一步没挖）；「边挖边收」必须写 `hc tunnel north 16 - iron_ore,coal_ore`（`-` = 不设 until）。`hc spiral` 同理。
 - **`hc stairs` 只在头顶是实体岩石时能用**：在隧道里、洞穴里、树桩坑里，它要挖的格子是空气，任务会一直等到 `couldn't dig …: timeout`。要么先走到开阔地，要么用 `agent/staircase.py`（自己在脚下挖三格 + 走一格）。
